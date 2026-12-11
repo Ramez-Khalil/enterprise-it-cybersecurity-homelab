@@ -1,0 +1,40 @@
+{
+  "capturedFrom": [
+    "Microsoft Sentinel Incidents - List",
+    "Microsoft Sentinel Incidents - List Alerts",
+    "Microsoft Sentinel Alert Rules - Get"
+  ],
+  "apiVersion": "2025-09-01",
+  "workspace": "law-atlas-homelab",
+  "title": "ATLAS TEST - Synthetic password failure threshold",
+  "incident": {
+    "number": 1,
+    "status": "New",
+    "severity": "Low",
+    "createdTimeUtc": "2026-12-11T18:43:33.4133333Z",
+    "matchingIncidentsAtReadback": 1,
+    "linkedAlerts": 1
+  },
+  "linkedAlert": {
+    "displayName": "ATLAS TEST - Synthetic password failure threshold",
+    "productName": "Azure Sentinel",
+    "severity": "Low",
+    "timeGeneratedUtc": "2026-12-11T18:43:32Z"
+  },
+  "rule": {
+    "kind": "Scheduled",
+    "enabled": false,
+    "lastModifiedUtc": "2026-12-11T18:45:46.5010593Z",
+    "disabledReadbackUtc": "2026-12-11T18:46:31.082Z",
+    "input": "Five synthetic rows with result code 50126. The SigninLogs branch used take 0.",
+    "syntheticAccount": "synthetic-validation@example.invalid",
+    "windowOpensUtc": "2026-12-11T18:33:30Z",
+    "windowClosesUtcExclusive": "2026-12-11T19:18:30Z",
+    "frequency": "PT1H",
+    "lookback": "PT1H",
+    "suppressionDuration": "PT1H",
+    "grouping": "SingleAlert",
+    "createIncident": true,
+    "groupIncidents": false
+  }
+}

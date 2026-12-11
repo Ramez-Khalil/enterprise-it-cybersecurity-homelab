@@ -1,0 +1,39 @@
+{
+  "recordType": "Sanitized projection of native Intune portal policy JSON",
+  "exportedAtUtc": "2026-12-11T18:32:41.006Z",
+  "sourceSha256": "96aa1f15e64d8f2d014bfd218c6756318c08e1911bf7a96eb50d94d31c6ecc95",
+  "displayName": "Atlas Windows LAPS Pilot",
+  "platforms": "windows10",
+  "technologies": "mdm",
+  "template": "Local admin password solution (Windows LAPS)",
+  "topLevelSettingCount": 5,
+  "settings": [
+    {
+      "definition": "device_vendor_msft_laps_policies_backupdirectory",
+      "value": "device_vendor_msft_laps_policies_backupdirectory_1",
+      "children": [
+        {
+          "definition": "device_vendor_msft_laps_policies_passwordagedays_aad",
+          "value": 30
+        }
+      ]
+    },
+    {
+      "definition": "device_vendor_msft_laps_policies_passwordcomplexity",
+      "value": "device_vendor_msft_laps_policies_passwordcomplexity_4"
+    },
+    {
+      "definition": "device_vendor_msft_laps_policies_passwordlength",
+      "value": 24
+    },
+    {
+      "definition": "device_vendor_msft_laps_policies_postauthenticationactions",
+      "value": "device_vendor_msft_laps_policies_postauthenticationactions_3"
+    },
+    {
+      "definition": "device_vendor_msft_laps_policies_postauthenticationresetdelay",
+      "value": 1
+    }
+  ],
+  "assignmentSource": "The native export omits assignments. The accompanying Intune readback records the group observed in the portal."
+}

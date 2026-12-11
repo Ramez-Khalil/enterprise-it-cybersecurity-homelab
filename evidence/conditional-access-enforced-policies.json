@@ -1,0 +1,110 @@
+{
+  "source": "Entra admin center, Policy details, Download JSON",
+  "verifiedAt": "2026-12-11T10:12:27.3187450-08:00",
+  "scopeNote": "Selected fields from final enabled policy exports. Group identifiers are replaced with display names verified in the Entra policy UI.",
+  "policies": [
+    {
+      "name": "CA-03-Pilot-Require-Compliant-Device-M365",
+      "state": "enabled",
+      "lastModifiedUtc": "2026-12-11T18:11:06.8992589Z",
+      "includedUsers": [],
+      "includedGroups": [
+        "Conditional-Access-Pilot"
+      ],
+      "excludedUsers": [],
+      "excludedGroups": [
+        "Emergency-Access"
+      ],
+      "excludedRoles": [],
+      "includedApplications": [
+        "Office365"
+      ],
+      "excludedApplications": [],
+      "clientAppTypes": [
+        "all"
+      ],
+      "authenticationFlows": null,
+      "grantControls": [
+        "compliantDevice"
+      ]
+    },
+    {
+      "name": "CA-04-Baseline-Require-MFA",
+      "state": "enabled",
+      "lastModifiedUtc": "2026-12-11T18:08:28.7909036Z",
+      "includedUsers": [
+        "All"
+      ],
+      "includedGroups": [],
+      "excludedUsers": [],
+      "excludedGroups": [
+        "Emergency-Access"
+      ],
+      "excludedRoles": [],
+      "includedApplications": [
+        "All"
+      ],
+      "excludedApplications": [],
+      "clientAppTypes": [
+        "all"
+      ],
+      "authenticationFlows": null,
+      "grantControls": [
+        "mfa"
+      ]
+    },
+    {
+      "name": "CA-05-Baseline-Block-Legacy-Authentication",
+      "state": "enabled",
+      "lastModifiedUtc": "2026-12-11T18:09:31.8000491Z",
+      "includedUsers": [
+        "All"
+      ],
+      "includedGroups": [],
+      "excludedUsers": [],
+      "excludedGroups": [
+        "Emergency-Access"
+      ],
+      "excludedRoles": [],
+      "includedApplications": [
+        "All"
+      ],
+      "excludedApplications": [],
+      "clientAppTypes": [
+        "exchangeActiveSync",
+        "other"
+      ],
+      "authenticationFlows": null,
+      "grantControls": [
+        "block"
+      ]
+    },
+    {
+      "name": "CA-06-Baseline-Block-Device-Code-Flow",
+      "state": "enabled",
+      "lastModifiedUtc": "2026-12-11T18:09:49.8512153Z",
+      "includedUsers": [
+        "All"
+      ],
+      "includedGroups": [],
+      "excludedUsers": [],
+      "excludedGroups": [
+        "Emergency-Access"
+      ],
+      "excludedRoles": [],
+      "includedApplications": [
+        "All"
+      ],
+      "excludedApplications": [],
+      "clientAppTypes": [
+        "all"
+      ],
+      "authenticationFlows": {
+        "transferMethods": "deviceCodeFlow"
+      },
+      "grantControls": [
+        "block"
+      ]
+    }
+  ]
+}

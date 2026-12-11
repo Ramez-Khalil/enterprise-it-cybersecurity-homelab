@@ -43,6 +43,8 @@ flowchart TD
 
 ## Documentation and evidence
 
+- [Hybrid identity, Intune and Zero Trust lab](docs/hybrid-identity-intune.md)
+
 - [Authorized SSH attack, hardening, detection & retest](docs/ssh-hardening-and-retest.md) — the October 11, 2026 completed attack-and-defend case study, including an SSH service-startup fault and the remaining network-isolation follow-up.
 - [Active Directory](docs/active-directory.md) — domain build, role-based access, verification, and remaining tasks.
 - [Networking](docs/networking.md) — Fortinet VLAN, DHCP, NAT, and firewall policy scope.

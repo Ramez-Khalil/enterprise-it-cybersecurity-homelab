@@ -1,0 +1,140 @@
+{
+  "recordType": "Sanitized field-level readback from Intune and Entra admin center evidence",
+  "observedDate": "2026-12-11",
+  "observationTimeZone": "America/Los_Angeles",
+  "coverage": "Selected configuration and assignment fields recorded during the lab. This file is an evidence record and does not use a Microsoft import schema.",
+  "sources": [
+    "Technical Handoff.md, Phase 3",
+    "Screenshots/P03-001 through P03-011"
+  ],
+  "automaticEnrollment": {
+    "mdmUserScope": "Some",
+    "includedGroups": [
+      "Intune-Pilot-Users"
+    ],
+    "windowsInformationProtectionUserScope": "None",
+    "evidence": [
+      "P03-001"
+    ]
+  },
+  "autopilotDeploymentProfiles": [
+    {
+      "displayName": "Atlas Windows 11 Pilot",
+      "mode": "User-driven",
+      "joinType": "Microsoft Entra joined",
+      "enrollingUserAccountType": "Standard",
+      "convertTargetedDevices": false,
+      "preProvisioning": false,
+      "showLicenseTerms": true,
+      "showPrivacySettings": true,
+      "includedGroups": [
+        "Autopilot-Devices"
+      ],
+      "evidence": [
+        "P03-004",
+        "P03-005",
+        "P03-011"
+      ]
+    }
+  ],
+  "enrollmentStatusPages": [
+    {
+      "displayName": "Atlas Pilot Enrollment Status",
+      "priority": 1,
+      "showProgress": true,
+      "timeoutMinutes": 60,
+      "blockUntilAllAppsAndProfilesInstall": false,
+      "includedGroups": [
+        "Autopilot-Devices"
+      ],
+      "evidence": [
+        "P03-003"
+      ]
+    }
+  ],
+  "compliancePolicies": [
+    {
+      "displayName": "Atlas Windows 11 Pilot Baseline",
+      "minimumOsVersion": "10.0.26300.0",
+      "required": [
+        "Password",
+        "Firewall",
+        "Antivirus",
+        "Antispyware",
+        "Microsoft Defender Antimalware",
+        "Up-to-date Defender security intelligence",
+        "Real-time protection"
+      ],
+      "actionOnFailure": "Mark noncompliant immediately",
+      "includedGroups": [
+        "Autopilot-Devices"
+      ],
+      "evidence": [
+        "P03-006",
+        "P03-025"
+      ]
+    },
+    {
+      "displayName": "Atlas Windows BitLocker Evaluation",
+      "required": [
+        "BitLocker health attestation"
+      ],
+      "assigned": false,
+      "assignments": [],
+      "source": "Technical Handoff.md, Phase 3"
+    }
+  ],
+  "windowsLaps": {
+    "displayName": "Atlas Windows LAPS Pilot",
+    "platform": "Windows MDM",
+    "includedGroups": [
+      "Autopilot-Devices"
+    ],
+    "passwordBackupDirectory": "Microsoft Entra ID only",
+    "maximumPasswordAgeDays": 30,
+    "passwordLength": 24,
+    "passwordComplexity": [
+      "Uppercase letters",
+      "Lowercase letters",
+      "Digits",
+      "Special characters"
+    ],
+    "postAuthenticationDelayHours": 1,
+    "postAuthenticationAction": "Reset password and sign out",
+    "entraLapsEnabled": true,
+    "evidence": [
+      "P03-008",
+      "P03-009"
+    ]
+  },
+  "win32Apps": [
+    {
+      "displayName": "Google Chrome",
+      "catalogVersion": "159.0.8154.59",
+      "assignments": [
+        {
+          "intent": "Required",
+          "includedGroup": "Autopilot-Devices"
+        }
+      ],
+      "detection": {
+        "type": "64-bit file version",
+        "fileName": "chrome.exe",
+        "comparison": "Greater than or equal to",
+        "value": "159.0.8154.59"
+      },
+      "source": "Technical Handoff.md, Phase 3. P03-002 records upload before assignment"
+    },
+    {
+      "displayName": "7-Zip",
+      "catalogVersion": "26.06",
+      "assignments": [
+        {
+          "intent": "Required",
+          "includedGroup": "Autopilot-Devices"
+        }
+      ],
+      "source": "Technical Handoff.md, Phase 3. P03-002 records upload before assignment"
+    }
+  ]
+}

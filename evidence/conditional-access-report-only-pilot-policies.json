@@ -1,0 +1,64 @@
+{
+  "source": "Entra admin center, Policy details, Download JSON",
+  "verifiedAt": "2026-12-11T10:41:28-08:00",
+  "scopeNote": "Selected fields from the two report-only pilot policy exports. Group identifiers match the enabled pilot compliance policy and are represented by the same verified group display names.",
+  "policies": [
+    {
+      "name": "CA-01-Pilot-Require-MFA",
+      "state": "enabledForReportingButNotEnforced",
+      "createdUtc": "2026-12-11T12:26:27.8703349Z",
+      "lastModifiedUtc": null,
+      "includedUsers": [],
+      "includedGroups": [
+        "Conditional-Access-Pilot"
+      ],
+      "excludedUsers": [],
+      "excludedGroups": [
+        "Emergency-Access"
+      ],
+      "excludedRoles": [],
+      "includedApplications": [
+        "All"
+      ],
+      "excludedApplications": [],
+      "clientAppTypes": [
+        "all"
+      ],
+      "authenticationFlows": null,
+      "grantControls": [
+        "mfa"
+      ],
+      "grantOperator": "OR",
+      "sourceSha256": "689a890a74f3fa0fa553d5915ae5111890ac933e1e02dac7f60bafce37057f28"
+    },
+    {
+      "name": "CA-02-Pilot-Block-Legacy-Authentication",
+      "state": "enabledForReportingButNotEnforced",
+      "createdUtc": "2026-12-11T12:28:11.5300196Z",
+      "lastModifiedUtc": null,
+      "includedUsers": [],
+      "includedGroups": [
+        "Conditional-Access-Pilot"
+      ],
+      "excludedUsers": [],
+      "excludedGroups": [
+        "Emergency-Access"
+      ],
+      "excludedRoles": [],
+      "includedApplications": [
+        "All"
+      ],
+      "excludedApplications": [],
+      "clientAppTypes": [
+        "exchangeActiveSync",
+        "other"
+      ],
+      "authenticationFlows": null,
+      "grantControls": [
+        "block"
+      ],
+      "grantOperator": "OR",
+      "sourceSha256": "fdae783fc928ce241a170f29a2f4e5005338ed1b98586e112e861135763eda87"
+    }
+  ]
+}
