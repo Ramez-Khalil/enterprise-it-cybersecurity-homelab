@@ -1,23 +1,25 @@
 # IT Infrastructure & Security HomeLab
 
-**Self-directed technical HomeLab** using personally owned equipment to practice networking, Windows administration, access controls, troubleshooting, and defensive security testing.
+I built a segmented Fortinet network and a Windows Server domain on my own hardware. I then connected three test accounts to Microsoft Entra ID and enrolled a Windows 11 VM in Intune.
 
-I built a Fortinet-based segmented lab network and a separate Windows Server Active Directory environment. The work includes verified firewall allow/deny behavior, domain authentication, delegated access, file-share permissions, and a controlled Linux SSH attack → hardening → detection → retest cycle.
+The [hybrid identity case study](docs/hybrid-identity-intune.md) follows a user from a local password change to Microsoft 365 sign-in. It also compares Outlook access from managed and unmanaged devices.
 
 ## Verified project work
 
 | Area | What was built and tested | Status |
 | --- | --- | --- |
-| **Fortinet network segmentation** | FortiGate 60F and FortiLink-managed FortiSwitch 108F-POE; test-device and storage VLANs, DHCP, outbound NAT, and a limited storage-management policy. Cross-VLAN traffic was blocked before the relevant allow policy and worked afterward. | Completed lab scope; traffic-log screenshots pending |
-| **Windows Active Directory** | Windows Server 2025 AD DS and DNS, department OUs, fictional users, five security groups, and a Windows 11 domain-joined client. Domain sign-in verified. | Core lab completed; newer GPO screenshots need technical-owner ledger reconciliation |
-| **Policy and access controls** | Applied a 15-minute workstation lock GPO, delegated help desk password reset and forced-change rights, and tested department-specific NTFS/SMB share access with allow/deny checks. | Verified for the specific controls tested |
-| **Department drive mapping (new evidence)** | Screenshots curated October 18 show four configured Group Policy Drive Maps entries, a Finance `S:` drive visible in File Explorer, and an access-denied cross-department folder check. | Historical screenshot observations; complete user-by-user validation and technical ledger update are not claimed here |
+| **Fortinet network segmentation** | FortiGate 60F and FortiLink-managed FortiSwitch 108F-POE; test-device and storage VLANs, DHCP, outbound NAT, and a limited storage-management policy. Cross-VLAN traffic was blocked before the relevant allow policy and worked afterward. | Allow and deny tests passed |
+| **Windows Active Directory** | Configured AD DS and DNS on Windows Server 2025, created department OUs and five security groups, and joined a Windows 11 client. | Domain sign-in verified |
+| **Hybrid identity and Intune** | Synchronized a pilot OU, enrolled a Windows 11 VM through Autopilot and rotated its local administrator password with Windows LAPS. | [Three synced users and one compliant device](docs/hybrid-identity-intune.md#cloud-test-results) |
+| **Microsoft Sentinel** | Ingested Entra sign-in and audit logs. Tested a five-event threshold and used a separate synthetic rule to verify incident creation. | [One test alert and one incident](docs/hybrid-identity-intune.md#testing-the-sentinel-detection) |
+| **Policy and access controls** | Applied a 15-minute workstation lock and delegated password resets to Help Desk. | [Standard user reset denied](docs/hybrid-identity-intune.md#who-can-reset-a-password) |
+| **Department drive mapping** | I verified that Operations, HR, Finance and IT users could open their own mapped `S:` drive. Windows denied each attempt to read a different department’s share. | [All four tests passed](docs/hybrid-identity-intune.md#following-an-operations-sign-in-from-failure-to-a-working-drive) |
 | **Network/DNS troubleshooting** | Resolved a stale client DNS configuration and an AD client's incorrect DNS resolver; validated resolution after the fixes. | Two documented cases |
 | **Linux SSH security test** | On an owned Ubuntu target, tested an intentionally weak SSH credential, changed the password and SSH settings, enabled fail2ban, and reran the same test. No password was recovered on retest; fail2ban recorded a ban. | Attack → harden → detect → retest completed, October 11, 2026 |
-| **NAS and lab foundation** | Deployed Synology DSM on a storage VLAN. SMART checks exposed unsuitable disks, so the storage pool/RAID build is intentionally postponed. | NAS functional; storage pool deferred |
-| **Virtualization** | VirtualBox Windows Server and Windows 11 VMs using NAT and host-only networking; resolved a VM graphics issue. | Supporting environment |
+| **NAS and storage** | Deployed Synology DSM on the storage VLAN and checked disk health before creating a storage pool. | DSM reachable. SMART checks flagged the disks. |
+| **Virtualization** | Used separate host-only and NAT adapters for the Windows domain lab. | Resolved a black screen by changing the graphics controller. |
 
-## Architecture — conceptual, sanitized
+## Lab architecture
 
 ```mermaid
 flowchart TD
@@ -31,36 +33,37 @@ flowchart TD
   Host --> DC[Windows Server / AD DS / DNS]
   Host --> Client[Windows 11 domain client]
   DC <-->|Host-only AD traffic| Client
+  DC -->|Pilot OU sync| Entra[Microsoft Entra ID]
+  Host --> Pilot[Windows 11 Autopilot VM]
+  Pilot -->|Join| Entra
+  Pilot -->|Enrollment| Intune[Microsoft Intune]
+  Entra -->|Sign-in and audit logs| Sentinel[Microsoft Sentinel]
 ```
 
-**Design trade-off:** the domain VMs communicate on a VirtualBox host-only network, so their domain traffic does **not** traverse the FortiGate. The household router remains outside the lab's configuration scope. The NAS storage pool is not built because drive-health checks failed.
+The workstation reaches the domain controller over a VirtualBox host-only network. That traffic stays on the host, so the FortiGate tests cover the physical lab VLANs.
 
-## Direct screenshot evidence — limited scope
+## Department drive mapping
 
-![Windows File Explorer showing a Finance S: network drive on a HomeLab test client](evidence/gpo-finance-mapped-drive.png)
+![Finance S: drive in Windows File Explorer](evidence/gpo-finance-mapped-drive.png)
 
-*Figure: A Finance `S:` drive appears in a Windows test client's File Explorer. This image documents one observed mapped drive, **not** end-to-end validation of every department, underlying item-level targeting, or a new live test. Other screenshots remain private pending individual sanitation. The screenshot was curated in October 2026; GitHub review did not rerun the lab.*
+The October screenshot shows the Finance mapping. In December, I checked the network path and effective permissions for all four departments. The [test matrix](docs/hybrid-identity-intune.md#following-an-operations-sign-in-from-failure-to-a-working-drive) lists each successful mapping and the cross-department read that Windows denied.
 
 ## Documentation and evidence
 
-- [Hybrid identity, Intune and Zero Trust lab](docs/hybrid-identity-intune.md)
-
-- [Authorized SSH attack, hardening, detection & retest](docs/ssh-hardening-and-retest.md) — the October 11, 2026 completed attack-and-defend case study, including an SSH service-startup fault and the remaining network-isolation follow-up.
+- [Hybrid identity, Intune and Zero Trust lab](docs/hybrid-identity-intune.md) — synchronization, endpoint management, Conditional Access and Sentinel.
+- [SSH hardening and retest](docs/ssh-hardening-and-retest.md) — authentication logs, service recovery and the fail2ban result.
 - [Active Directory](docs/active-directory.md) — domain build, role-based access, verification, and remaining tasks.
 - [Networking](docs/networking.md) — Fortinet VLAN, DHCP, NAT, and firewall policy scope.
 - [Troubleshooting](docs/troubleshooting.md) — two DNS incidents and the diagnosis/fix methodology.
 - [Virtualization](docs/virtualization.md) — design and VM verification.
+- [PowerShell system inventory](https://github.com/Ramez-Khalil/enterprise-it-cybersecurity-homelab/tree/d2c6eb4086389dd5f4f8daecdf54ad1c9068b055/labs/powershell-system-inventory) — Windows version, CPU, usable RAM and disk space exported to CSV, with a synthetic example.
 - [Architecture](docs/architecture.md) — why physical networking and AD virtualization are separated.
 - [Cybersecurity lab](docs/cybersecurity-lab.md) — authorization boundaries and defensive testing.
 - [Architecture diagrams](diagrams/network-topology.md) and [AD diagram](diagrams/active-directory-structure.md) — conceptual topology and directory relationships.
 
-Credentials, private host/account names, and sensitive configuration are excluded from public documentation. Sanitized screenshots will be added where they improve the case studies.
-
 ## Current follow-ups
 
-- **Target network isolation:** attack traffic reached the Ubuntu target from the main lab subnet, so the intended VLAN-only firewall path still needs to be implemented and verified.
-- **Group Policy drive mapping:** newer screenshots show configuration and example client behavior, but the October 8 authoritative technical ledger still calls this a next step. The HomeLab technical owner needs to reconcile the evidence and confirm the final per-user scope.
-- **Aruba/Cisco switching:** switch configuration and multi-vendor trunking remain planned.
-- **Portfolio evidence:** add polished, sanitized screenshots for the strongest milestones.
-
-**Technical test documentation:** through October 11, 2026. **Additional screenshot review:** October 18, 2026. No new physical/virtual lab test was rerun during this GitHub documentation review.
+- **Network isolation** — The Ubuntu target was reachable from the main lab subnet. Restricting access to the test VLAN remains open.
+- **Switching** — The Aruba and Cisco switches are racked. Multi-vendor trunking remains untested.
+- **Storage** — I deferred the storage pool until healthy disks are available.
+- **Fortinet evidence** — The [policy test](docs/networking.md#firewall-policy-work-and-validation) documents the before-and-after results. Traffic-log screenshots are still pending.

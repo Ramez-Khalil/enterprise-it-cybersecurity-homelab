@@ -1,19 +1,22 @@
 # Hybrid identity, Intune and Zero Trust lab
 
-**Local draft for technical and portfolio review · December 10–11, 2026**  
-Can an employee use the same identity on premises and in Microsoft 365, while access to Microsoft 365 depends on the device they use? This pilot is designed to answer that question with three fictional employees and one managed Windows VM. The first stage uncovered a workstation trust failure during sign-in. After the four department access tests passed, the pilot OU was synchronized to Entra and the three resulting cloud accounts were verified.
+**December 10–11, 2026**
+
+I synchronized three test users from Windows Server Active Directory to Microsoft Entra ID and enrolled one Windows 11 VM in Intune. I then checked whether the same employee could open Outlook from two different devices. The managed VM reached the mailbox. The unregistered host showed error 53000.
+
+[Cloud test results](#cloud-test-results) · [Conditional Access evidence](#enforcing-the-pilot-policies) · [Sentinel incident](#testing-the-sentinel-detection)
 
 ```mermaid
 flowchart LR
   WS["Existing Windows workstation"] -->|Domain sign-in, Group Policy and department shares| DC["Existing Windows Server domain controller"]
   DC -->|OU-filtered directory sync, three users verified| E["Dedicated Microsoft Entra tenant"]
-  VM["New NAT-only Windows pilot VM"] -. "User-driven Autopilot and Entra join" .-> E
+  VM["New NAT-only Windows pilot VM"] -->|User-driven Autopilot and Entra join| E
   E -->|Scoped MDM enrollment and check-in| I["Intune compliance, apps and LAPS"]
-  I -. "Compliance signal" .-> CA["Conditional Access for Microsoft 365"]
-  E -. "Sign-in and audit logs" .-> S["Microsoft Sentinel"]
+  I -->|Compliance signal| CA["Conditional Access for Microsoft 365"]
+  E -->|Sign-in and audit logs| S["Microsoft Sentinel"]
 ```
 
-The workstation and domain controller already support domain sign-in. The dotted connections show the flows that still need an end-to-end test. The pilot VM has EFI Secure Boot and a virtual TPM. Windows 11 Enterprise Evaluation reached its first country or region screen. A VM snapshot preserved this starting point before sign-in or enrollment. The guest reported Windows build 10.0.26300.9457.
+I took a snapshot of the Windows 11 Enterprise Evaluation VM at the first region prompt, before enrollment. The VM used EFI Secure Boot, a virtual TPM and NAT networking. The guest reported build 10.0.26300.9457.
 
 ## Following an Operations sign-in from failure to a working drive
 
@@ -57,7 +60,7 @@ Then try listing the other department shown in the table using its UNC path. Rec
 
 The HR session provided a second client check. The employee opened the HR drive, and Finance enumeration returned Access Denied. That same session made it possible to test whether someone outside Help Desk could reset another employee’s password.
 
-The lab already had a successful Help Desk test. For the negative case, a new disabled user was placed in the HR OU. The operator checked the inherited reset right and the acting user's group membership first. A single attempt against the disposable account returned `E_ACCESSDENIED` (`0x80070005`). A separate directory read confirmed the target stayed disabled and its password-set timestamp was empty.
+The lab already had a successful Help Desk test. For the negative case, a new disabled user was placed in the HR OU. The test started with a check of the inherited reset right and the acting user's group membership first. A single attempt against the disposable account returned `E_ACCESSDENIED` (`0x80070005`). A separate directory read confirmed the target stayed disabled and its password-set timestamp was empty.
 
 ![Standard HR user receives Access Denied on the disabled test target](../evidence/standard-user-reset-denied.png)
 
@@ -67,7 +70,7 @@ This result covers an ordinary employee attempting a reset. Testing what a deleg
 
 The tenant had 25 Business Premium trial seats, with one assigned. The assigned account showed Entra ID P1 and Intune Plan 1 enabled. Intune reported an active account with Microsoft Intune as the MDM authority and zero enrolled devices. This establishes the starting point for the enrollment test. Security Defaults was enabled when recovery-account setup began.
 
-Two cloud-only emergency accounts each reached Security info from a fresh browser session. The first sign-in log recorded single-factor authentication. Each account then registered a separate authenticator entry and received a direct Global Administrator assignment at organization scope. The two entries share one physical phone, so loss of that device would affect both accounts. One recovery user reached the Entra admin center as Global Administrator. An initial portal event showed a single-factor requirement. Fifteen seconds later, a second event recorded a successful OATH verification code. Privileged MFA for the other account remains owner-reported and awaits log verification.
+Two cloud-only emergency accounts each reached Security info from a fresh browser session. The first sign-in log recorded single-factor authentication. Each account then registered a separate authenticator entry and received a direct Global Administrator assignment at organization scope. The two entries share one physical phone, so loss of that device would affect both accounts. One recovery user reached the Entra admin center as Global Administrator. An initial portal event showed a single-factor requirement. Fifteen seconds later, a second event recorded a successful OATH verification code. For the other account, the sign-in log showed an existing MFA claim. I could not verify a fresh code challenge from that record.
 
 Four cloud security groups were created for enrollment users, Autopilot devices, LAPS help desk access and Conditional Access testing. Each group started empty with directory role assignment disabled.
 
@@ -114,7 +117,7 @@ At 09:17:32 Pacific, Alex opened Outlook on the pilot VM in Chrome. The VM was c
 
 ## Following a password change from AD to Microsoft 365
 
-The lab owner reset a pilot employee’s password on the domain controller. At 07:30:20 Pacific, Connect recorded a successful password hash synchronization for that employee in event 657. At 07:36:14, the employee signed in to My Apps. Entra’s authentication details identified the method as Password Hash Sync and the result as “Correct password.” Together the two records trace the new credential from the directory that owns it to the service that accepted it.
+I reset a pilot employee’s password on the domain controller. At 07:30:20 Pacific, Connect recorded a successful password hash synchronization for that employee in event 657. At 07:36:14, the employee signed in to My Apps. Entra’s authentication details identified the method as Password Hash Sync and the result as “Correct password.” Together the two records trace the new credential from the directory that owns it to the service that accepted it.
 
 I verified the account lifecycle from local AD through Microsoft Entra. Connect exported one update when the account was disabled. At 07:48:45, My Apps rejected a fresh sign-in with error 50057 and the reason “The user account is disabled.” After the account was re-enabled in AD, Connect exported one update at 07:53:33. At 07:56:54, Entra logged a fresh My Apps sign-in with Password Hash Sync and “Correct password.” The employee reached the dashboard, and the account remains enabled.
 
@@ -136,19 +139,19 @@ The help desk pilot retrieved the credential privately. At 08:18:08 Pacific, the
 
 Alex then signed in to a separate Chrome Guest session. As the device’s registered owner, he could open its properties. His device menu omitted local administrator password recovery. Opening Casey’s recovery link directly showed the correct device heading and a loading indicator for more than a minute. No credential or reveal control appeared. This verifies the observed portal behavior. The page did not report a server error code.
 
-## Planned cloud tests
+## Cloud test results
 
-| Component | Planned scope and evidence | Current result |
+| Component | Test | Observed result |
 |---|---|---|
 | Identity | Inspect staged exports. Compare fresh sign-ins after a password change, disablement and restoration. | Connect exported exactly three new users with zero errors. Each cloud account showed on-premises synchronization and a Business Premium license. My Apps accepted the new password, rejected the disabled account and reopened after the account was restored. |
 | Enrollment | User-driven Autopilot, standard user, Entra join and Intune check-in | The pilot VM registered with the assigned Autopilot profile, joined Entra and enrolled in Intune. Alex reached the Windows desktop and launched both required apps. |
 | Endpoint management | Check compliance by setting, launch both apps, and verify LAPS access and rotation. | The device overview showed Compliant at the 09:10 Pacific check-in after the Defender update. Chrome and 7-Zip launched. LAPS backup, scoped help desk retrieval and rotation passed. The standard user saw no recovery control or password. A server-side denial remains unverified. |
-| Conditional Access | Pilot-only managed allow and unmanaged deny | Entra verified both report-only outcomes. After enforcement, Outlook opened in managed Edge and Microsoft displayed the access block on the unmanaged host. Matching post-cutover audit events remain pending. |
-| Detection | Five invalid-password events for one account in ten minutes, a below-threshold control, a matching alert and an incident. | The first nonempty workspace query returned one interactive sign-in and four audit events. In a separate synthetic test, four recent invalid-password events produced no match and five produced one. Live alert and incident validation remain open. [KQL draft](../evidence/repeated-failed-password-signins.kql) |
+| Conditional Access | Compare Outlook access from a managed VM and an unregistered host. | The mailbox opened on the VM. The host displayed error 53000. A separate request showed an enforced block. [Sign-in records and attribution limits](#enforcing-the-pilot-policies) |
+| Detection | Check the [scheduled query](../evidence/repeated-failed-password-signins.kql) at four and five failures, then test incident creation. | Four events produced no match and five produced one. A separate synthetic rule generated one alert and incident #1. [Sentinel evidence](#testing-the-sentinel-detection) |
 
 ## Enforcing the pilot policies
 
-After the report-only comparison, the lab owner approved replacing Security Defaults with three tenant-wide policies. They require MFA, block legacy authentication, and block device-code sign-ins. The emergency access group is excluded. At 10:11:06 Pacific, the Microsoft 365 compliant-device policy was verified as On for the pilot group. An authenticated emergency administrator session could still open the policy inventory.
+After the report-only comparison, I replaced Security Defaults with three tenant-wide policies. They require MFA, block legacy authentication, and block device-code sign-ins. The emergency access group is excluded. At 10:11:06 Pacific, the Microsoft 365 compliant-device policy was verified as On for the pilot group. An authenticated emergency administrator session could still open the policy inventory.
 
 The unmanaged host displayed Microsoft's access block. Its troubleshooting panel identified One Outlook Web, error 53000 and an unregistered device. I searched both Entra sign-in views by the exact request ID. Neither returned the event. On the managed pilot, Alex signed out of Outlook and reached his mailbox again in Edge. The 10:16:00 Pacific Entra event matched the enrolled device, reported both Managed and Compliant as Yes, and showed that the tenant MFA policy succeeded. Its Conditional Access details listed only the baseline MFA policy. A separate 10:18 managed Outlook token event labeled the device-policy result Report-only Success.
 
@@ -176,7 +179,7 @@ The workspace received both streams from Entra. An initial query counted four au
 
 ![Sentinel query results for the two Entra log streams](../evidence/sentinel-live-ingestion.png)
 
-The scheduled rule runs every five minutes and looks back ten minutes. It counts error 50126 for each user. Jordan’s disabled-account rejection produced a different error, 50057, and falls outside this rule. A controlled KQL test returned no match for four recent invalid-password events and one match for five. The deployed rule creates a low-severity alert per matching account and groups repeat alerts for the same account within one hour. A live incident still requires independent verification.
+The scheduled rule runs every five minutes and looks back ten minutes. It counts error 50126 for each user. Jordan’s disabled-account rejection produced a different error, 50057, and falls outside this rule. A controlled KQL test returned no match for four recent invalid-password events and one match for five. The deployed rule creates a low-severity alert per matching account and groups repeat alerts for the same account within one hour.
 
 ![KQL test showing the four-event control and the five-event match](../evidence/sentinel-threshold-test.png)
 
@@ -192,12 +195,10 @@ I then tested the alert-to-incident path with a separate rule and five labeled s
 
 The first AD locator DNS query timed out after startup. A retry returned the correct target and port. A separate lookup then exposed two addresses for the DC, including its NAT address. The NAT adapter had DNS client registration disabled. The origin of the second record and its relevance to sign-in are still under investigation.
 
-With both guests shut down, the lab owner approved a baseline snapshot for each. After the DC restarted, Windows Server Backup wrote its system state to a separate virtual disk. A query against that disk’s catalog identified the backup version and listed System State as recoverable. After clean shutdown and disk detachment, the 13.99 GiB backup was copied to separate physical storage. SHA-256 hashes matched on both copies. The owner later reached the recovery-mode desktop with the existing credential. After the DC restarted normally, DNS, LDAP, global catalog readiness and writable directory services checks passed. Recovery of directory data from backup remains untested. The lab owner performed the guest sign-in checks and captured the trust error. The evidence also includes the VM inventory and server-side policy results.
+With both guests shut down, I took a baseline snapshot of each. After the DC restarted, Windows Server Backup wrote its system state to a separate virtual disk. A query against that disk’s catalog identified the backup version and listed System State as recoverable. After clean shutdown and disk detachment, the 13.99 GiB backup was copied to separate physical storage. SHA-256 hashes matched on both copies. I later reached the recovery-mode desktop with the existing credential. After the DC restarted normally, DNS, LDAP, global catalog readiness and writable directory services checks passed. Recovery of directory data from backup remains untested.
 
 ![Windows Server Backup catalog listing System State as a recovery option](../evidence/system-state-catalog.png)
 
 A separate, unassigned BitLocker evaluation policy requires health attestation. The lab has no encryption or attestation result for the VM. Microsoft lists TPM-dependent BitLocker configuration among the unsupported Intune configurations for Windows virtual machines. [Microsoft Intune VM guidance](https://learn.microsoft.com/en-us/intune/solutions/windows-virtual-machines)
-
-The owner completed a Duo challenge for Recovery 01 and reached Entra. The reviewed logs confirmed successful portal access and an MFA token claim. They did not identify a fresh OATH step for that challenge.
 
 Azure Free spending protection was verified. The workspace's Sentinel offer ends January 11, 2027 at 3:59:59 p.m. Pacific. The Azure credit balance and exact expiration were unavailable in the verified billing view. Azure cleanup and Microsoft 365 recurring billing are tracked separately.

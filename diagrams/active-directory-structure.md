@@ -22,7 +22,7 @@ flowchart TD
 
 The four fictional user accounts were organized by department. Group-based NTFS/SMB share access was tested from the client with both allowed and denied results. A help desk group had scoped password-reset/force-change rights, verified with a test user. The **Workstation Baseline** GPO's 15-minute lock was applied and verified.
 
-**Not yet complete:** Group Policy drive mapping, an independent skill check, and a sanitized screenshot evidence set.
+Group Policy mapped `S:` by department. The [four-user test matrix](../docs/hybrid-identity-intune.md#following-an-operations-sign-in-from-failure-to-a-working-drive) records which shares opened and which reads Windows denied.
 
 The AD host-only virtual network is separate from the Fortinet-routed physical network.
 

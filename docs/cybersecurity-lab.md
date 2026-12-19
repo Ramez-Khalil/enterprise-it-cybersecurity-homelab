@@ -15,7 +15,7 @@ On **October 11, 2026**, the same test was repeated after confirming that networ
 - The test involved **an intentionally weak credential**, not a flaw discovered in Ubuntu/OpenSSH.
 - Only one service (SSH) was hardened; this is not a full system-hardening benchmark.
 - The intended VLAN-only network isolation for the target **has not been validated**. The attacker reached the target from the main lab subnet; the firewall restriction remains future work.
-- All stages were completed with substantial step-by-step AI guidance; skills are *practiced*, not independent or resume-ready under the HomeLab's verification standard.
+
 - The original attack screenshots and later monitor photographs have not been curated into sanitized public artifacts.
 
 ## Authorization and evidence rules

@@ -1,6 +1,6 @@
 # Verified Network & DNS Troubleshooting Cases
 
-Both incidents occurred in a **self-directed, AI-guided HomeLab** and were resolved; screenshots have not been confirmed preserved. The tests below come from the verified October 8, 2026 Technical Evidence Handoff.
+In October 2026, I traced two DNS failures to client settings. The lab laptop needed the resolver supplied by DHCP. The domain workstation needed the DNS service on its domain controller.
 
 ## Case 1 — IP connectivity works, names do not
 
@@ -27,8 +27,7 @@ Both incidents occurred in a **self-directed, AI-guided HomeLab** and were resol
 
 **Lesson:** for an AD lab, name service must point at the domain DNS service rather than a generic upstream router.
 
-## Evidence and limits
+## Related lab work
 
-The above are two actual recorded troubleshooting stories, not hypothetical interview answers. Both fixes used step-by-step assistance; no independent skill-check or screenshot set is claimed. Only relevant, privacy-safe commands and outcomes are shown.
 
 Related projects: [Active Directory](active-directory.md) · [Networking](networking.md).

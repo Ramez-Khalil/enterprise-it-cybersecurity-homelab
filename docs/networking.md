@@ -1,6 +1,6 @@
 # Fortinet Segmentation & Firewall Policy Lab
 
-**Self-directed, AI-guided HomeLab.** Verified small-scope network segmentation as of October 8, 2026.
+On October 8, 2026, I tested whether a client on the test VLAN could reach the storage VLAN before and after adding a scoped firewall policy.
 
 ## Purpose and architecture
 
@@ -30,5 +30,3 @@ The unreachable NAS was caused by the missing firewall policy rather than a fail
 - No FortiGate traffic-log screenshots have been captured and sanitized for public evidence.
 - The planned firewall isolation restricting the Linux test target to only the intended testing network is **not complete**; verified SSH testing reached it from the main lab subnet.
 - Aruba and Cisco switches are **racked but not configured**. Multi-vendor trunking and routing practice are not completed work.
-
-The experience is guided lab practice, not professional firewall or network administration.

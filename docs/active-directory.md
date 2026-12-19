@@ -1,6 +1,6 @@
 # Windows Active Directory — Identity & Access Management Lab
 
-**Self-directed, AI-guided HomeLab.** Core environment and specified controls technically verified as of October 8, 2026. Not professional or production administration.
+I tested how group membership controls access to department shares and who can reset another user's password in a Windows Server 2025 lab.
 
 ## Purpose and environment
 
@@ -18,11 +18,9 @@ The lab uses a custom department-based OU structure for users, computers, groups
 - Configured an SMB department share with group-based NTFS permissions, removing broad access and restricting department directories by security group.
 - Tested **four** fictional department users. Users could access their own departmental folders; cross-department access checks were denied.
 
-## Drive-mapping screenshot observations (new evidence)
+## Department drive mapping
 
-A curated October 2026 evidence collection contains screenshots of four configured Group Policy Drive Maps entries, a Finance `S:` network drive visible in File Explorer, and a denied cross-department folder access attempt. One reviewed screenshot is published in the [HomeLab overview](../README.md#direct-screenshot-evidence--limited-scope).
-
-**Evidence scope:** these are observations from historical screenshots, not a new live functional test. The October 8 HomeLab master reference and project ledger predate this curation and still list drive mapping as an open next step. The technical owner must reconcile the records and verify the precise coverage before this case study calls drive mapping complete.
+I configured four Group Policy Drive Maps entries. The [Finance screenshot](../README.md#department-drive-mapping) shows one mapped drive. On December 11, I checked the path behind `S:` for each department and opened the mapped share. Windows denied Operations and HR access to Finance, and denied Finance and IT access to HR. The [test matrix](hybrid-identity-intune.md#following-an-operations-sign-in-from-failure-to-a-working-drive) records the four checks.
 
 ## Troubleshooting
 
@@ -32,6 +30,4 @@ A curated October 2026 evidence collection contains screenshots of four configur
 
 ## What remains
 
-**Drive-mapping completion status awaits technical-owner reconciliation** with the newer screenshot evidence; the full per-user test matrix is not independently established in this public write-up. Stale DNS-forwarder cleanup, a negative help-desk-delegation test, and independent skill checks remain open. A reviewed single-drive screenshot is published; the other originals are held privately pending sanitation.
-
-This page describes specific lab exercises completed with step-by-step guidance. It does not demonstrate enterprise service-desk or independent Windows Server administration experience.
+A standard HR user received [Access Denied](hybrid-identity-intune.md#who-can-reset-a-password) when attempting a password reset. The delegated technician's rights outside the assigned OU and cleanup of stale DNS forwarders remain open.

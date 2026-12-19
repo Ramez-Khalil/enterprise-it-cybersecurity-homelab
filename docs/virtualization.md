@@ -1,6 +1,6 @@
 # Virtualization — Windows Server and Windows 11
 
-**Scope:** self-directed HomeLab practice, verified through October 8, 2026.
+The domain lab uses two VMs. A separate Windows 11 Enterprise Evaluation VM served as the [Autopilot and Intune pilot](hybrid-identity-intune.md#preparing-the-windows-enrollment-pilot).
 
 VirtualBox 7.2 runs a Windows Server 2025 domain-controller VM and a Windows 11 Pro domain-workstation VM. The host remains usable for school and normal desktop work rather than being dedicated to a bare-metal hypervisor.
 
@@ -17,8 +17,8 @@ VirtualBox 7.2 runs a Windows Server 2025 domain-controller VM and a Windows 11 
 - A 15-minute inactivity GPO was verified by client `gpresult` output and its corresponding registry setting.
 - A VM black-screen issue was resolved by changing its graphics controller.
 
-## Still open
+## Department access
 
-Department drive mapping through Group Policy is **not completed**, and any future move of the AD traffic onto a firewall-routed segment is **planned**, not deployed. No VM performance or uptime benchmark is claimed.
+In December, all four department users opened their mapped drives and received Access Denied on the tested cross-department paths. The [drive mapping results](active-directory.md#department-drive-mapping) cover the host-only domain network.
 
 See [Active Directory](active-directory.md) for authentication and access-control results.
