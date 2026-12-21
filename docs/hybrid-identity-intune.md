@@ -185,11 +185,13 @@ The scheduled rule runs every five minutes and looks back ten minutes. It counts
 
 At 10:23 Pacific, Sentinel counted 141 audit events and 64 interactive sign-ins over the previous 24 hours. One sign-in had error 50126. The workspace showed zero alerts and zero incidents at that checkpoint.
 
-I then tested the alert-to-incident path with a separate rule and five labeled synthetic records. At 10:43:33 Pacific, Sentinel created one low-severity incident with one linked alert. I disabled the test rule after the incident appeared. This verifies Sentinel incident creation. The original rule's threshold remains verified through the separate KQL test, and its live Entra alert remains unverified.
+I then tested the alert-to-incident path with a separate rule and five labeled synthetic records. At 10:43:33 Pacific, Sentinel created one low-severity incident with one linked alert. I disabled the test rule after the incident appeared. This verifies Sentinel incident creation. The original rule's threshold remains verified through the separate KQL test, and its live Entra alert was unverified at that checkpoint.
 
 ![Sentinel results showing the synthetic test incident and its single low-severity alert](../evidence/sentinel-synthetic-incident.jpg)
 
 [Sanitized incident and disabled-rule readback](../evidence/sentinel-synthetic-incident-readback.json)
+
+On December 21, I generated five intentional invalid-password attempts for a lab account. All five 50126 sign-in records reached Log Analytics after a delay. The original OPTIMA rule produced two low-severity SecurityAlert records; one matched the lab-test account and time. I did not verify an associated incident.
 
 ## Troubleshooting and limitations
 
